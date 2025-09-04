@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:hive/hive.dart';
 import 'package:protein_project/data/LocalStorage.dart';
+import 'package:protein_project/models/Basket.dart';
 import 'package:protein_project/models/Product.dart';
 import 'package:protein_project/services/ApiService.dart';
 
@@ -38,5 +40,35 @@ class Storeprovider extends ChangeNotifier {
       await _localStorage.addAllItem(localData);
       notifyListeners();
     }
+  }
+
+  Basket basket = Basket(createdTime: DateTime.now());
+  Future<void> loadBasket() async {
+    final box = Hive.box<Basket>('basketProducts');
+    if (box.containsKey('main')) {
+      basket = box.get('main')!;
+    } else {
+      basket = Basket(createdTime: DateTime.now());
+      await box.put('main', basket);
+    }
+    notifyListeners();
+  }
+
+  Future<void> addProduct(Product product) async {
+    basket.addProduct(product);
+    await basket.save();
+    notifyListeners();
+  }
+
+  bool isProductInBasket(Product product) {
+    return basket.products.any((p) => p.id == product.id);
+  }
+
+  Future<void> deleteProductFromBasket(Product product) async {
+    basket.removeProduct(product);
+    notifyListeners();
+
+    await basket.save();
+    notifyListeners();
   }
 }

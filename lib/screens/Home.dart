@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:hive/hive.dart';
 import 'package:protein_project/constant.dart';
+import 'package:protein_project/data/LocalStorage.dart';
+import 'package:protein_project/models/Basket.dart';
 import 'package:protein_project/models/Product.dart';
 import 'package:protein_project/providers/StoreProvider.dart';
+import 'package:protein_project/screens/ProductItem.dart';
 import 'package:protein_project/services/ApiService.dart';
 import 'package:provider/provider.dart';
 
@@ -61,46 +65,7 @@ class _HomePageState extends State<HomePage> {
               itemBuilder: (context, index) {
                 final product = productProvider.products[index];
 
-                return Dismissible(
-                  key: ValueKey(product.id),
-                  background: Container(
-                    color: Colors.red,
-                    alignment: Alignment.centerRight,
-                    padding: EdgeInsets.only(right: 20),
-                    child: Icon(Icons.delete, color: Colors.white),
-                  ),
-                  onDismissed: (direction) async {
-                    await productProvider.deleteProduct(product);
-                    setState(() {});
-
-                    print('${product.name} silindi');
-                  },
-                  child: ListTile(
-                    leading: Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        image: DecorationImage(
-                          image:
-                              product.imageUrl == null ||
-                                  product.imageUrl.isEmpty
-                              ? const AssetImage('assets/images/download.png')
-                                    as ImageProvider
-                              : NetworkImage(
-                                  '${Constant.photoUrl}/proteins/${product.imageUrl}',
-                                ),
-                        ),
-                      ),
-                    ),
-                    title: Text(product.name),
-                    trailing: IconButton(
-                      icon: Icon(Icons.shopping_basket_rounded),
-                      onPressed: () async {
-                        // print('${product.name} basketə əlavə edildi');
-                      },
-                    ),
-                  ),
-                );
+                return Productitem(product: product);
               },
               itemCount: productProvider.products.length,
             ),

@@ -28,7 +28,9 @@ class Product extends HiveObject {
       name: json['name'] ?? "",
       id: json['id'] ?? 0,
       imageUrl: json['imageUrl'] ?? "",
-      count: json['count'] ?? 0,
+      count: json['count'] ?? 1,
     );
   }
+  @override
+  String toString() => '$name (\$$count)';
 }

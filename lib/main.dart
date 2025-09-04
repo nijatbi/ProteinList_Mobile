@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:protein_project/data/LocalStorage.dart';
+import 'package:protein_project/models/Basket.dart';
 import 'package:protein_project/models/Product.dart';
 import 'package:protein_project/providers/StoreProvider.dart';
 import 'package:protein_project/route.dart';
-import 'package:protein_project/screens/Basket.dart';
+import 'package:protein_project/screens/BasketView.dart';
 import 'package:protein_project/screens/Home.dart';
 import 'package:protein_project/screens/Login.dart';
 import 'package:get_it/get_it.dart';
@@ -16,9 +17,14 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Hive.initFlutter();
   Hive.registerAdapter(ProductAdapter());
-  // await Hive.deleteBoxFromDisk('productList');
+  Hive.registerAdapter(BasketAdapter());
+
+  await Hive.deleteBoxFromDisk('productList');
+  await Hive.deleteBoxFromDisk('basketProducts');
 
   await Hive.openBox<Product>('productList');
+  await Hive.openBox<Basket>('basketProducts');
+
   setup();
 
   runApp(

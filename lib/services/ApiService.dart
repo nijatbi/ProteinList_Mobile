@@ -10,7 +10,6 @@ class Apiservice {
     final response = await http.get(Uri.parse("${baseURL}/protein/getall"));
     if (response.statusCode == 200) {
       final List<dynamic> data = jsonDecode(response.body);
-      print("data: ${data}");
       return data.map((json) => Product.fromJson(json)).toList();
     } else {
       throw Exception("API EROR : ${response.statusCode}");
