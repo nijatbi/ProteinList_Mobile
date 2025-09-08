@@ -61,37 +61,8 @@ class MainPage extends StatefulWidget {
 }
 
 class _MainPageState extends State<MainPage> {
-  final List<Widget> widgetOptions = const [HomePage(), BasketView(), Login()];
-
-  int _currentIndex = 0;
-
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Scaffold(
-        bottomNavigationBar: BottomNavigationBar(
-          items: const [
-            BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
-
-            BottomNavigationBarItem(
-              icon: Icon(Icons.favorite),
-              label: 'Favourite',
-            ),
-            BottomNavigationBarItem(icon: Icon(Icons.store), label: 'Basket'),
-          ],
-          currentIndex: _currentIndex,
-          onTap: (value) {
-            setState(() {
-              _currentIndex = value;
-            });
-          },
-          selectedItemColor: Colors.green,
-          showSelectedLabels: false,
-          showUnselectedLabels: false,
-          type: BottomNavigationBarType.fixed,
-        ),
-        body: widgetOptions[_currentIndex],
-      ),
-    );
+    return SafeArea(child: Scaffold(body: Login()));
   }
 }

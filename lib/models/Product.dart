@@ -11,7 +11,7 @@ class Product extends HiveObject {
   final String imageUrl;
 
   @HiveField(2)
-  final int count;
+  int count;
 
   @HiveField(3)
   final int id;

@@ -7,6 +7,7 @@ plugins {
 
 android {
     namespace = "com.example.protein_project"
+    
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 

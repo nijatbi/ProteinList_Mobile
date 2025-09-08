@@ -71,4 +71,26 @@ class Storeprovider extends ChangeNotifier {
     await basket.save();
     notifyListeners();
   }
+
+  Future<void> increaseProductCount(Product product) async {
+    product.count += 1;
+    notifyListeners();
+    await product.save();
+
+    await basket.save();
+    notifyListeners();
+  }
+
+  Future<void> decreaseProductCount(Product product) async {
+    product.count -= 1;
+    if (product.count == 0) {
+      await deleteProductFromBasket(product);
+      notifyListeners();
+    }
+    notifyListeners();
+    await product.save();
+
+    await basket.save();
+    notifyListeners();
+  }
 }

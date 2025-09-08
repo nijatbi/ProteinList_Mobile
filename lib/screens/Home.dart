@@ -5,7 +5,10 @@ import 'package:protein_project/data/LocalStorage.dart';
 import 'package:protein_project/models/Basket.dart';
 import 'package:protein_project/models/Product.dart';
 import 'package:protein_project/providers/StoreProvider.dart';
+import 'package:protein_project/screens/BasketView.dart';
 import 'package:protein_project/screens/ProductItem.dart';
+import 'package:protein_project/screens/ProductList.dart';
+import 'package:protein_project/screens/Searc.dart';
 import 'package:protein_project/services/ApiService.dart';
 import 'package:provider/provider.dart';
 
@@ -17,14 +20,9 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  @override
-  void initState() {
-    super.initState();
-    Future.microtask(() {
-      final storeProvider = Provider.of<Storeprovider>(context, listen: false);
-      storeProvider.fetchProduct();
-    });
-  }
+  final List<Widget> widgetOptions = const [Productlist(), BasketView()];
+
+  int _currentIndex = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -32,50 +30,23 @@ class _HomePageState extends State<HomePage> {
     // API-dən məhsulları çəkmək
 
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Constant.baseColor,
-        title: Text(
-          'Protein Shop',
-          style: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-          ),
-        ),
-        actions: [
-          Icon(Icons.search, size: 25, color: Colors.white),
-          SizedBox(width: 10),
-          GestureDetector(
-            onTap: () {
-              Navigator.pushNamed(context, '/create');
-            },
-            child: Container(
-              child: Text(
-                '+',
-                style: TextStyle(fontSize: 30, color: Colors.white),
-              ),
-            ),
-          ),
-          SizedBox(width: 10),
+      body: widgetOptions[_currentIndex],
+      bottomNavigationBar: BottomNavigationBar(
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
+          BottomNavigationBarItem(icon: Icon(Icons.store), label: 'Basket'),
         ],
+        currentIndex: _currentIndex,
+        onTap: (value) {
+          setState(() {
+            _currentIndex = value;
+          });
+        },
+        selectedItemColor: Colors.green,
+        showSelectedLabels: false,
+        showUnselectedLabels: false,
+        type: BottomNavigationBarType.fixed,
       ),
-      body: productProvider.loading
-          ? CircularProgressIndicator()
-          : ListView.builder(
-              itemBuilder: (context, index) {
-                final product = productProvider.products[index];
-
-                return Productitem(product: product);
-              },
-              itemCount: productProvider.products.length,
-            ),
     );
   }
-
-  // Widget buildProductItem(
-  //   Product product,
-  //   int index,
-  //   VoidCallback deleteFunction,
-  // ) {
-  //   }
 }

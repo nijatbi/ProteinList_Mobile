@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:protein_project/constant.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:protein_project/services/ApiService.dart';
 
 class CreateProduct extends StatefulWidget {
   const CreateProduct({super.key});
@@ -12,6 +15,21 @@ class CreateProduct extends StatefulWidget {
 class _CreateProductState extends State<CreateProduct> {
   TextEditingController _titleController = TextEditingController();
   var _formKey = GlobalKey<FormState>();
+  File? _image;
+
+  final picker = ImagePicker();
+
+  Future<void> pickImageFromGallery() async {
+    final pickedFile = await picker.pickImage(source: ImageSource.gallery);
+
+    if (pickedFile != null) {
+      setState(() {
+        _image = File(pickedFile.path);
+      });
+    } else {
+      print('No image selected.');
+    }
+  }
 
   @override
   void dispose() {
@@ -45,21 +63,30 @@ class _CreateProductState extends State<CreateProduct> {
             children: [
               SizedBox(height: 40),
               Center(
-                child: Container(
-                  width: 100,
-                  height: 100,
-                  decoration: BoxDecoration(
-                    border: Border.all(width: 1, color: Colors.grey),
-                    shape: BoxShape.circle,
-                    // image: DecorationImage(
-                    //   image: AssetImage('assets/images/download.png'),
-                    //   fit: BoxFit.cover,
-                    // ),
-                  ),
-                  child: Icon(
-                    Icons.photo,
-                    size: 40,
-                    color: Colors.lightBlueAccent,
+                child: GestureDetector(
+                  onTap: () {
+                    pickImageFromGallery();
+                  },
+                  child: ClipOval(
+                    child: Container(
+                      width: 100,
+                      height: 100,
+                      decoration: BoxDecoration(
+                        border: Border.all(width: 1, color: Colors.grey),
+                        shape: BoxShape.circle,
+                        // image: DecorationImage(
+                        //   image: AssetImage('assets/images/download.png'),
+                        //   fit: BoxFit.cover,!
+                        // ),
+                      ),
+                      child: _image == null
+                          ? Icon(
+                              Icons.photo,
+                              size: 40,
+                              color: Colors.lightBlueAccent,
+                            )
+                          : Image.file(_image!, fit: BoxFit.cover),
+                    ),
                   ),
                 ),
               ),
@@ -68,6 +95,14 @@ class _CreateProductState extends State<CreateProduct> {
                 padding: const EdgeInsets.all(12.0),
                 child: TextFormField(
                   controller: _titleController,
+                  validator: (value) {
+                    if (value!.length < 4) {
+                      return 'Mehsulun adi minimum 4 simvol olmalidir';
+                    } else if (value!.isEmpty) {
+                      return 'Ad hissesini bos qoyma';
+                    } else
+                      return null;
+                  },
                   decoration: InputDecoration(
                     enabledBorder: OutlineInputBorder(
                       borderSide: BorderSide(
@@ -97,7 +132,22 @@ class _CreateProductState extends State<CreateProduct> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Constant.baseColor,
                     ),
-                    onPressed: () {},
+                    onPressed: () async {
+                      if (_formKey.currentState!.validate()) {
+                        try {
+                          await Apiservice.createProduct(
+                            _image,
+                            _titleController.text,
+                            context,
+                          );
+                          setState(() {});
+                        } catch (e) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Xəta baş verdi: $e')),
+                          );
+                        }
+                      }
+                    },
                     child: Text(
                       'Məhsulu yarat',
                       style: TextStyle(

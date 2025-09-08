@@ -20,18 +20,16 @@ class BasketView extends StatefulWidget {
 class _BasketViewState extends State<BasketView> {
   late Box<Basket> basketBox;
 
-  Future<bool> requestStoragePermission() async {
-    var status = await Permission.storage.status;
-
-    if (!status.isGranted) {
-      status = await Permission.storage.request();
+  Future<void> exportBasketToExcel(
+    BuildContext context,
+    List<Product> products,
+  ) async {
+    if (products.isEmpty) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("Səbət boşdur")));
+      return;
     }
-
-    return status.isGranted;
-  }
-
-  Future<void> saveBasketToExcel(List<Product> products) async {
-    if (products.isEmpty) return;
 
     var excel = Excel.createExcel();
     Sheet sheet = excel['Basket'];
@@ -42,19 +40,34 @@ class _BasketViewState extends State<BasketView> {
     }
 
     Directory? directory;
-
     if (Platform.isAndroid) {
-      directory = Directory('/storage/emulated/0/Download');
-      if (!directory.existsSync()) {
-        directory = await getExternalStorageDirectory();
+      directory = await getExternalStorageDirectory();
+      directory = Directory('${directory!.path}/Download');
+      if (!await directory.exists()) {
+        await directory.create(recursive: true);
       }
     } else {
       directory = await getApplicationDocumentsDirectory();
     }
 
-    final file = File('${directory!.path}/basket.xlsx');
-    file.createSync(recursive: true);
-    file.writeAsBytesSync(excel.encode()!);
+    final filePath = '${directory.path}/basket.xlsx';
+    final file = File(filePath);
+
+    final excelBytes = excel.encode();
+    if (excelBytes == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Excel faylı encode alınmadı!")),
+      );
+      return;
+    }
+
+    await file.writeAsBytes(excelBytes, flush: true);
+
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text("Excel saxlandı: $filePath")));
+
+    print("Excel faylı saxlandı: $filePath");
   }
 
   @override
@@ -98,6 +111,7 @@ class _BasketViewState extends State<BasketView> {
               return Container(
                 color: Colors.white,
                 margin: EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+                height: 220,
                 child: Column(
                   children: [
                     Stack(
@@ -105,7 +119,7 @@ class _BasketViewState extends State<BasketView> {
                         Container(
                           padding: EdgeInsets.all(10),
                           width: double.infinity,
-                          height: 250,
+                          height: 100,
                           decoration: BoxDecoration(
                             image: DecorationImage(
                               image:
@@ -116,7 +130,7 @@ class _BasketViewState extends State<BasketView> {
                                           '${Constant.photoUrl}/proteins/${product.imageUrl}',
                                         )
                                         as ImageProvider,
-                              fit: BoxFit.cover,
+                              fit: BoxFit.contain,
                             ),
                           ),
                         ),
@@ -159,12 +173,14 @@ class _BasketViewState extends State<BasketView> {
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
                         IconButton(
-                          onPressed: () {},
+                          onPressed: () async {
+                            await productProvider.decreaseProductCount(product);
+                          },
                           icon: Icon(Icons.remove, color: Colors.red),
                         ),
                         Container(
-                          width: 60,
-                          height: 40,
+                          width: 50,
+                          height: 30,
                           // decoration: BoxDecoration(
                           //   border: Border.all(width: 1, color: Colors.grey),
                           // ),
@@ -179,7 +195,9 @@ class _BasketViewState extends State<BasketView> {
                           ),
                         ),
                         IconButton(
-                          onPressed: () {},
+                          onPressed: () async {
+                            await productProvider.increaseProductCount(product);
+                          },
                           icon: Icon(Icons.add, color: Colors.green),
                         ),
                       ],
@@ -195,33 +213,35 @@ class _BasketViewState extends State<BasketView> {
       bottomNavigationBar: Container(
         height: 50,
         margin: EdgeInsets.all(8),
-        child: ElevatedButton(
-          onPressed: () async {
-            bool granted = await requestStoragePermission();
-            if (!granted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Storage icazəsi verilməyib')),
-              );
-              return;
-            }
+        child: products.length > 0
+            ? ElevatedButton(
+                onPressed: () async {
+                  bool granted = await Permission.storage.request().isGranted;
+                  if (!granted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Storage icazəsi verilməyib'),
+                      ),
+                    );
+                    return;
+                  }
 
-            // Excel yaratmaq funksiyasını çağır
-            await saveBasketToExcel(products);
-
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text('Excel saxlandı')));
-          },
-          style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
-          child: Text(
-            'Sifarişi rəsmiləşdir',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ),
+                  await exportBasketToExcel(
+                    context,
+                    productProvider.basket.products,
+                  );
+                },
+                style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
+                child: Text(
+                  'Sifarişi rəsmiləşdir',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              )
+            : Container(),
       ),
     );
   }
